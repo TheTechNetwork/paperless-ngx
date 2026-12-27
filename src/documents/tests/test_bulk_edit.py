@@ -48,9 +48,9 @@ class TestBulkEdit(DirectoriesMixin, TestCase):
         self.group1 = Group.objects.create(name="group1")
         self.group2 = Group.objects.create(name="group2")
 
-        patcher = mock.patch("documents.bulk_edit.bulk_update_documents.apply_async")
-        self.async_task = patcher.start()
-        self.addCleanup(patcher.stop)
+        self.async_task = self.enterContext(
+            mock.patch("documents.bulk_edit.bulk_update_documents.apply_async"),
+        )
         self.c1 = Correspondent.objects.create(name="c1")
         self.c2 = Correspondent.objects.create(name="c2")
         self.dt1 = DocumentType.objects.create(name="dt1")
@@ -1035,9 +1035,7 @@ class TestPDFActions(DirectoriesMixin, TestCase):
         with self.assertLogs("paperless.bulk_edit", level="ERROR") as cm:
             bulk_edit.merge(doc_ids)
             error_str = cm.output[0]
-            expected_str = (
-                "Error merging document 2, it will not be included in the merge"
-            )
+            expected_str = f"Error merging document {self.doc2.id}, it will not be included in the merge"
             self.assertIn(expected_str, error_str)
 
         mock_consume_file.assert_not_called()
@@ -1200,7 +1198,7 @@ class TestPDFActions(DirectoriesMixin, TestCase):
             with self.assertRaisesMessage(Exception, "Error building PDFs"):
                 bulk_edit.split(doc_ids, pages)
             error_str = cm.output[0]
-            expected_str = "Error splitting document 2"
+            expected_str = f"Error splitting document {self.doc2.id}"
             self.assertIn(expected_str, error_str)
 
         mock_consume_file.assert_not_called()

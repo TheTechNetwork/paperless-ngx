@@ -5,6 +5,7 @@ from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
+from django.db import connection
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework import status
@@ -33,19 +34,19 @@ class TestSystemStatus(APITestCase):
         # Mock slow network calls so tests don't block on real Redis/Celery timeouts.
         # Individual tests that care about specific behaviour override these with
         # their own @mock.patch decorators (which take precedence).
-        redis_patcher = mock.patch(
-            "redis.Redis.execute_command",
-            side_effect=Exception("Redis not available"),
+        self.mock_redis = self.enterContext(
+            mock.patch(
+                "redis.Redis.execute_command",
+                side_effect=Exception("Redis not available"),
+            ),
         )
-        self.mock_redis = redis_patcher.start()
-        self.addCleanup(redis_patcher.stop)
 
-        celery_patcher = mock.patch(
-            "celery.app.control.Inspect.ping",
-            side_effect=Exception("Celery not available"),
+        self.mock_celery_ping = self.enterContext(
+            mock.patch(
+                "celery.app.control.Inspect.ping",
+                side_effect=Exception("Celery not available"),
+            ),
         )
-        self.mock_celery_ping = celery_patcher.start()
-        self.addCleanup(celery_patcher.stop)
 
     def tearDown(self) -> None:
         super().tearDown()
@@ -70,7 +71,7 @@ class TestSystemStatus(APITestCase):
         self.assertEqual(response.data["install_type"], "bare-metal")
         self.assertIsNotNone(response.data["storage"]["total"])
         self.assertIsNotNone(response.data["storage"]["available"])
-        self.assertEqual(response.data["database"]["type"], "sqlite")
+        self.assertEqual(response.data["database"]["type"], connection.vendor)
         self.assertIsNotNone(response.data["database"]["url"])
         self.assertEqual(response.data["database"]["status"], "OK")
         self.assertIsNone(response.data["database"]["error"])
