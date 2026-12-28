@@ -10,7 +10,7 @@ The bare metal route gives you more control, but it requires manual installation
 ## Prerequisites
 
 - Paperless runs on Linux only, Windows is not supported.
-- Python 3.11, 3.12, 3.13, or 3.14 is required. Newer versions may work, but some dependencies may not be fully compatible.
+- Python 3.12, 3.13, or 3.14 is required. Newer versions may work, but some dependencies may not be fully compatible.
 
 ## Installation
 
