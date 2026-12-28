@@ -1063,6 +1063,13 @@ they use underscores instead of dashes.
     {"deskew": true, "optimize": 3, "unpaper_args": "--pre-rotate 90"}
     ```
 
+    !!! tip
+
+        OCRmyPDF keeps images lossless when it creates PDF/A files. For scans and
+        photos that are not JPEG files, the archive version can be several times
+        larger than with earlier versions. To let Ghostscript compress them as
+        JPEG again, use `{"pdfa_backend": "ghostscript"}`.
+
 ## Remote OCR
 
 #### [`PAPERLESS_REMOTE_OCR_ENGINE=<str>`](#PAPERLESS_REMOTE_OCR_ENGINE) {#PAPERLESS_REMOTE_OCR_ENGINE}

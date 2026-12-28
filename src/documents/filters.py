@@ -277,7 +277,7 @@ class CustomFieldsFilter(Filter):
             if fields_with_matching_selects.count() > 0:
                 for field in fields_with_matching_selects:
                     options = field.extra_data.get("select_options", [])
-                    for _, option in enumerate(options):
+                    for option in options:
                         if option.get("label").lower().find(value.lower()) != -1:
                             option_ids.extend([option.get("id")])
             # A document with multiple custom field instances can match more
